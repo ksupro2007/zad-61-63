@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — SquiShop{% endblock %}
+
+{% block content %}
+<meta name="robots" content="noindex">
+<div class="auth-container">
+  <h1 class="page-title">Регистрация</h1>
+  {% if error %}<p style="color:red;">{{ error }}</p>{% endif %}
+  <form class="auth-form" method="post" action="/register">
+    <label>Имя</label>
+    <input type="text" name="name" placeholder="Ваше имя">
+    <label>Email</label>
+    <input type="email" name="email" required placeholder="your@email.com">
+    <label>Пароль</label>
+    <input type="password" name="password" required placeholder="••••••••">
+    <button type="submit" class="btn btn-primary big">Зарегистрироваться</button>
+  </form>
+  <p style="text-align:center;margin-top:16px;">Уже есть аккаунт? <a href="/login" style="color:var(--green-dark);">Войти</a></p>
+</div>
+{% endblock %}

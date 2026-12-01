@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Каталог сквишей — SquiShop{% endblock %}
+{% block description %}Каталог мягких антистресс-сквишей: наборы, новинки, хиты продаж. Поиск и фильтры по категориям.{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Каталог</h1>
+
+<div class="filters">
+  <a href="/catalog" class="chip {% if not cat %}active{% endif %}">Все</a>
+  {% for c in categories %}
+    <a href="/catalog?category={{ c }}" class="chip {% if cat == c %}active{% endif %}">{{ c }}</a>
+  {% endfor %}
+</div>
+
+<form method="get" action="/catalog" class="catalog-controls">
+  <input type="hidden" name="category" value="{{ cat }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию">
+  <select name="sort">
+    <option value="default" {% if sort=='default' %}selected{% endif %}>По умолчанию</option>
+    <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Сначала дешёвые</option>
+    <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Сначала дорогие</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Применить</button>
+</form>
+
+{% if products %}
+<div class="product-grid">
+  {% for p in products %}
+    <div class="card">
+      <form method="post" action="/toggle_favorite/{{ p.id }}" class="fav-form">
+        <button type="submit" class="fav-btn {% if p.id in favorites_ids %}active{% endif %}" aria-label="В избранное">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+      </form>
+      <a href="/product/{{ p.id }}">
+        {% if p.image_url %}
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%; height:180px; object-fit:cover; border-radius:12px;">
+        {% else %}
+          <div class="card-placeholder">🐾</div>
+        {% endif %}
+      </a>
+      <h3>{{ p.name }}</h3>
+      <div class="price">₽{{ p.price }}</div>
+      <form method="post" action="/add_to_cart/{{ p.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn">Добавить в корзину</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Ничего не найдено 😢</p>
+{% endif %}
+{% endblock %}

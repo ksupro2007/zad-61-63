@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block description %}SquiShop — лучший магазин сквишей. Антистресс-игрушки, наборы, безопасные материалы.{% endblock %}">
+  <title>{% block title %}SquiShop — лучший магазин сквишей{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <header class="site-header">
+    <a href="/" class="logo">SquiShop</a>
+    <div class="header-icons">
+      <a href="/cart" aria-label="Корзина" class="icon-with-badge">
+        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.04-.2L8.1 13H19l1.5-6H6.3L5.1 3H2v2h2l3.6 17.6c.2 1 1 1.4 2 1.4h12v-2H7.5c-.2 0-.3-.1-.3-.2z"/></svg>
+        {% if cart_count > 0 %}<span class="badge">{{ cart_count }}</span>{% endif %}
+      </a>
+      <a href="/orders" aria-label="Заказы">
+        <svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 16H4V8h16v12z"/></svg>
+      </a>
+      {% if session.get('user') %}
+        <a href="/account" aria-label="Аккаунт">
+          <svg viewBox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+        </a>
+      {% else %}
+        <a href="/login" aria-label="Вход">
+          <svg viewBox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- БАННЕР -->
+  <section class="hero">
+    <h1 class="hero-title">SquiShop</h1>
+    <p class="hero-slogan">лучший магазин сквишей</p>
+  </section>
+
+  <!-- НАВИГАЦИЯ -->
+  <nav class="main-nav">
+    <a href="/catalog" class="nav-btn">Каталог</a>
+    <a href="/about" class="nav-btn">О магазине</a>
+    <form action="/catalog" method="get" class="search-form">
+      <input type="text" name="q" placeholder="Поиск" aria-label="Поиск">
+      <button type="submit">🔍</button>
+    </form>
+  </nav>
+
+  <!-- КОНТЕНТ -->
+  <main class="content">
+    {% if session.flash %}
+      <div class="flash-success">{{ session.flash }}</div>
+      {% set _ = session.pop('flash') %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ФУТЕР -->
+  <footer class="site-footer">
+    <div class="footer-logo">SquiShop</div>
+    <div class="footer-contacts">(219) 555-0114 или SquiShop@gmail.com</div>
+    <div class="footer-cols">
+      <div>
+        <h4>мой аккаунт</h4>
+        <a href="/favorites">избранное</a>
+        <a href="/account">бонусные баллы</a>
+        <a href="/orders">история заказов</a>
+        <a href="/settings">настройки</a>
+      </div>
+      <div>
+        <h4>помощь</h4>
+        <a href="/about">контакты</a>
+        <a href="/about">политика приватности</a>
+        <a href="/about">доставка и оплата</a>
+        <a href="/about">возврат товара</a>
+        <a href="/about">программа лояльности</a>
+      </div>
+      <div>
+        <h4>магазин</h4>
+        <a href="/about">о магазине</a>
+        <a href="/catalog">каталог</a>
+        <a href="/product/1">карточка товара</a>
+        <a href="/orders">отследить заказ</a>
+      </div>
+      <div>
+        <h4>категории</h4>
+        <a href="/catalog?category=Безопасно для детей">сквиши для детей</a>
+        <a href="/catalog?category=Подарочные наборы">подарочные наборы</a>
+        <a href="/catalog?category=Бюджетные антистрессы">бюджетные антистрессы</a>
+        <a href="/catalog?category=Редкие коллекции">редкие коллекции</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

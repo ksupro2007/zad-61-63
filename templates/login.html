@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Вход в аккаунт — SquiShop{% endblock %}
+{% block description %}Вход в личный кабинет SquiShop.{% endblock %}
+
+{% block content %}
+<meta name="robots" content="noindex">
+<div class="auth-container">
+  <h1 class="page-title">Вход в аккаунт</h1>
+  {% if error %}
+    <p style="color: red; background: #ffe5e5; padding: 10px; border-radius: 8px; margin-bottom: 12px;">{{ error }}</p>
+  {% endif %}
+  <form class="auth-form" method="post" action="/login">
+    <label>Email</label>
+    <input type="email" name="email" required placeholder="your@email.com">
+    <label>Пароль</label>
+    <input type="password" name="password" required placeholder="••••••••">
+    <button type="submit" class="btn btn-primary big">Войти</button>
+  </form>
+  <p style="text-align:center; margin-top:16px;">
+    Нет аккаунта? <a href="/register" style="color:var(--green-dark);">Зарегистрироваться</a>
+  </p>
+</div>
+{% endblock %}

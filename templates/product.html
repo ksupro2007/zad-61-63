@@ -1,28 +1,162 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ product.name }} - SquiShop</title>
-    <style>
-        body { font-family: Arial; background: #e0f0f0; margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; }
-        .price { color: green; font-size: 24px; font-weight: bold; }
-        .btn { background: #90d0a0; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>{{ product.name }}</h1>
-        <p class="price">{{ product.price }} ₽</p>
-        <p><strong>Описание:</strong> {{ product.description }}</p>
-        <p><strong>Категория:</strong> {{ product.category }}</p>
-        <p><strong>Материал:</strong> {{ product.material }}</p>
-        <p><strong>Возрастное ограничение:</strong> {{ product.age_limit }}</p>
-        <p><strong>Редкость:</strong> {{ product.rarity }}</p>
-        <p><strong>В наличии:</strong> {{ product.stock_quantity }} шт.</p>
-        <button class="btn">Добавить в корзину</button>
-        <br><br>
-        <a href="/">← Вернуться в каталог</a>
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — SquiShop{% endblock %}
+{% block description %}{{ product.description }}. Цена {{ product.price }} ₽. Мягкий антистресс-сквиш.{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+
+  <!-- ЛЕВАЯ КОЛОНКА -->
+  <div class="pd-left">
+    <div class="pd-image">
+      <form method="post" action="/toggle_favorite/{{ product.id }}" class="fav-form">
+        <button type="submit" class="fav-btn {% if product.id in favorites_ids %}active{% endif %}" aria-label="В избранное">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+      </form>
+      {% if product.image_url %}
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width:100%; height:400px; object-fit:cover; border-radius:16px;">
+      {% else %}
+        <div class="pd-placeholder">🐾</div>
+      {% endif %}
     </div>
-</body>
-</html>
+
+    <section class="pd-reviews">
+      <h2>Отзывы</h2>
+      {% if reviews %}
+        {% for r in reviews %}
+        <div class="review">
+          <div class="review-ava">👤</div>
+          <div>
+            <strong>{{ r.author_name if r.author_name else 'Гость' }}</strong>
+            {% if r.is_verified %}<span style="color:var(--green-dark); font-size:12px;"> ✓ проверенный покупатель</span>{% endif %}
+            <br>
+            <span style="color:orange;">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+            <br>{{ r.review_text }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p>Отзывов пока нет</p>
+      {% endif %}
+
+      <h3 style="margin-top:20px;">Оставить отзыв</h3>
+      <form method="post" action="/add_review/{{ product.id }}" class="review-form">
+        <label>Оценка</label>
+        <select name="rating">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+        <label>Текст отзыва</label>
+        <textarea name="text" rows="3" placeholder="Поделитесь впечатлениями..." required></textarea>
+        <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+      </form>
+    </section>
+
+    <section class="pd-similar">
+      <h2>Похожие товары</h2>
+      <div class="product-grid">
+        {% for p in similar %}
+          <div class="card">
+            <a href="/product/{{ p.id }}">
+              {% if p.image_url %}
+                <img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%; height:180px; object-fit:cover; border-radius:12px;">
+              {% else %}
+                <div class="card-placeholder">🐾</div>
+              {% endif %}
+            </a>
+            <h3>{{ p.name }}</h3>
+            <div class="price">₽{{ p.price }}</div>
+            <a href="/product/{{ p.id }}" class="btn">Подробнее</a>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- ПРАВАЯ КОЛОНКА -->
+  <div class="pd-right">
+    <h1>{{ product.name }}</h1>
+    <div class="pd-price">₽{{ product.price }} <span class="pd-bonus">+баллы</span></div>
+
+    {% if product.age_limit %}
+      <div class="pd-badge">безопасно {{ product.age_limit }}</div>
+    {% endif %}
+
+    <button class="btn">Посмотреть сертификат</button>
+
+    <p class="pd-availability">
+      {% if product.stock_quantity and product.stock_quantity > 0 %}
+        В наличии ({{ product.stock_quantity }} шт.)
+      {% else %}
+        Нет в наличии
+      {% endif %}
+    </p>
+
+    <p class="pd-desc">{{ product.description }}</p>
+
+    <div class="pd-specs">
+      {% if product.material %}
+        <div class="spec"><strong>Материал:</strong> {{ product.material }}</div>
+      {% endif %}
+      {% if product.rarity %}
+        <div class="spec"><strong>Редкость:</strong> {{ product.rarity }}</div>
+      {% endif %}
+      {% if product.category %}
+        <div class="spec"><strong>Категория:</strong> {{ product.category }}</div>
+      {% endif %}
+    </div>
+
+    <div class="pd-qty">
+      <label>Количество</label>
+      <div class="qty-controls">
+        <button type="button" class="qty-btn qty-minus" aria-label="Уменьшить">−</button>
+        <input type="number" name="quantity" min="1" max="{{ product.stock_quantity or 100 }}" value="1" id="qty-input">
+        <button type="button" class="qty-btn qty-plus" aria-label="Увеличить">+</button>
+      </div>
+    </div>
+
+    <form method="post" action="/add_to_cart/{{ product.id }}" class="add-to-cart-form">
+      <input type="hidden" name="quantity" id="qty-hidden" value="1">
+      <button type="submit" class="btn btn-primary" style="width:100%;">Добавить в корзину</button>
+    </form>
+
+    <form method="post" action="/toggle_gift_wrap" style="display:inline; margin-top:10px;">
+      <button type="submit" class="btn {% if gift_wrap %}btn-primary{% endif %}">
+        {% if gift_wrap %}✓ Упаковка добавлена (+200 ₽){% else %}Добавить подарочную упаковку (+200 ₽) 🎁{% endif %}
+      </button>
+    </form>
+
+    <p class="pd-delivery">Срок доставки: 1–5 дней</p>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const minusBtn = document.querySelector('.qty-minus');
+    const plusBtn = document.querySelector('.qty-plus');
+    const qtyInput = document.getElementById('qty-input');
+    const qtyHidden = document.getElementById('qty-hidden');
+
+    function syncHidden() {
+      if (qtyHidden) qtyHidden.value = qtyInput.value;
+    }
+
+    if (minusBtn && plusBtn && qtyInput) {
+      const max = parseInt(qtyInput.max) || 100;
+      minusBtn.addEventListener('click', function() {
+        let v = parseInt(qtyInput.value) || 1;
+        if (v > 1) { qtyInput.value = v - 1; syncHidden(); }
+      });
+      plusBtn.addEventListener('click', function() {
+        let v = parseInt(qtyInput.value) || 1;
+        if (v < max) { qtyInput.value = v + 1; syncHidden(); }
+      });
+      qtyInput.addEventListener('input', syncHidden);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Настройки — SquiShop{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Настройки аккаунта</h1>
+<form class="auth-form" method="post" action="/settings">
+  <label>Имя</label><input type="text" name="name" value="{{ user.get('name','') }}">
+  <label>Фамилия</label><input type="text" name="surname" value="{{ user.get('surname','') }}">
+  <label>Телефон</label><input type="text" name="phone" value="{{ user.get('phone','') }}">
+  <label>Адрес</label><input type="text" name="address" value="{{ user.get('address','') }}">
+  <button type="submit" class="btn btn-primary big">Сохранить</button>
+</form>
+
+<h2 class="page-title" style="margin-top:30px;">Сменить пароль</h2>
+{% if msg %}
+  <p style="color:var(--green-dark); background:#d4edda; padding:10px; border-radius:8px;">{{ msg }}</p>
+{% endif %}
+<form class="auth-form" method="post" action="/change_password">
+  <label>Текущий пароль</label>
+  <input type="password" name="old_password" required>
+  <label>Новый пароль</label>
+  <input type="password" name="new_password" required minlength="4">
+  <button type="submit" class="btn btn-primary big">Сменить пароль</button>
+</form>
+{% endblock %}
